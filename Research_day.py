@@ -4,6 +4,7 @@ from PIL import Image
 import numpy as np
 import cv2
 import hashlib
+import time
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -104,6 +105,7 @@ class SVDVaultApp(ctk.CTk):
         
         numeric_key = self.key_to_numeric(key_input)
         
+        start_time = time.time()
         if len(self.enc_img.shape) == 3:
             channels = cv2.split(self.enc_img)
             signed_channels = []
@@ -116,9 +118,12 @@ class SVDVaultApp(ctk.CTk):
             U, S, Vt = np.linalg.svd(self.enc_img, full_matrices=False)
             S[0] = numeric_key
             self.result_img = np.dot(U, np.dot(np.diag(S), Vt))
+        
+        end_time = time.time()
+        duration = end_time - start_time
 
         self.btn_save.configure(state="normal")
-        messagebox.showinfo("Success", "Signature applied.")
+        messagebox.showinfo("Success", f"Signature applied.\nTime: {duration:.4f} sec")
 
     def save_file(self):
         path = filedialog.asksaveasfilename(defaultextension=".tiff", filetypes=[("TIFF", "*.tiff")])
@@ -134,6 +139,7 @@ class SVDVaultApp(ctk.CTk):
 
         numeric_key = self.key_to_numeric(key_input)
         
+        start_time = time.time()
         if len(self.ver_img.shape) == 3:
             channels = cv2.split(self.ver_img)
             errors = []
@@ -144,11 +150,14 @@ class SVDVaultApp(ctk.CTk):
         else:
             _, S, _ = np.linalg.svd(self.ver_img, full_matrices=False)
             avg_error = abs(S[0] - numeric_key)
+        
+        end_time = time.time()
+        duration = end_time - start_time
 
         if avg_error < 500.0:
-            messagebox.showinfo("Authentic", "✅ VALID SIGNATURE")
+            messagebox.showinfo("Authentic", f"✅ VALID SIGNATURE\nTime: {duration:.4f} sec")
         else:
-            messagebox.showerror("Denied", "❌ TAMPERED OR WRONG KEY")
+            messagebox.showerror("Denied", f"❌ TAMPERED OR WRONG KEY\nTime: {duration:.4f} sec")
 
 if __name__ == "__main__":
     app = SVDVaultApp()
