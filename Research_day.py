@@ -30,7 +30,7 @@ class SVDVaultApp(ctk.CTk):
         self.setup_receiver_ui()
 
     def get_c_matrix(self, key_str, size):
-        # Generates an array of +1.0 and -1.0 based purely on your password.
+        # Generates an array of +1.0 and -1.0 based purely on the password.
         # This acts as the cryptographic scrambler.
         seed = int(hashlib.sha256(key_str.encode()).hexdigest(), 16) % (2**32)
         rng = np.random.RandomState(seed)
@@ -79,11 +79,17 @@ class SVDVaultApp(ctk.CTk):
         ctk.CTkLabel(footer, text="Youssef Hesham", font=("Arial", 16, "bold"), text_color="#3B8ED0").pack()
 
     def upload_logic(self, mode):
-        path = filedialog.askopenfilename(filetypes=[("All Images", "*.*"), ("TIFF Files", "*.tiff;*.tif")])
+        path = filedialog.askopenfilename(filetypes=[("All Images", "*.*"), ("TIFF Files", "*.tiff;*.tif"), ("PNG", "*.png"), ("JPG", "*.jpg")])
         if not path: return
 
-        # IMPORTANT: IMREAD_UNCHANGED ensures we read the raw float32 data
-        img = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+        try:
+            with open(path, "rb") as stream:
+                bytes_array = bytearray(stream.read())
+            numpyarray = np.asarray(bytes_array, dtype=np.uint8)
+            img = cv2.imdecode(numpyarray, cv2.IMREAD_UNCHANGED)
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to read file: {e}")
+            return
         
         if img is None:
             messagebox.showerror("Error", "Could not read image file.")
@@ -92,7 +98,6 @@ class SVDVaultApp(ctk.CTk):
         if len(img.shape) == 3 and img.shape[2] == 4:
             img = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
-        # Normalize solely for UI display (so the encrypted image shows properly in the app)
         img_display = img.copy()
         if img_display.dtype != np.uint8:
             img_display = cv2.normalize(img_display, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
@@ -130,7 +135,7 @@ class SVDVaultApp(ctk.CTk):
                 # 1. Embed the signature
                 S[0] = (np.floor(S[0] / step) * step) + signature
                 
-                # 2. Scramble via Sign-Flipping using your custom equation
+                # 2. Scramble via Sign-Flipping using our custom equation
                 C = self.get_c_matrix(key_input, len(S))
                 S_enc = S * C
                 
@@ -207,7 +212,6 @@ class SVDVaultApp(ctk.CTk):
     def save_decrypted_file(self):
         path = filedialog.asksaveasfilename(defaultextension=".tiff", filetypes=[("TIFF", "*.tiff"), ("PNG", "*.png"), ("JPEG", "*.jpg")])
         if path and self.decrypted_img is not None:
-            # FIX: We clip the math values to prevent overflow, then convert back to standard 8-bit pixels
             restored_image = np.clip(self.decrypted_img, 0, 255).astype(np.uint8)
             cv2.imwrite(path, restored_image)
             messagebox.showinfo("Saved", "Original Unedited Photo Restored and Downloaded.")
