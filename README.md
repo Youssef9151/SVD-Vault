@@ -42,11 +42,17 @@ $$A = U \Sigma V^T$$
 
 ### 1. Sender — Signing & Scrambling
 1. **Key-Derived QIM Signature:** A passphrase $k$ is hashed with SHA-256 to produce a remainder signature in $[50, 450)$:
+
    $$s(k) = \left(\text{SHA-256}(k) \bmod 400\right) + 50$$
+
    The dominant singular value $\sigma_1$ is quantized with step $\Delta = 500$ to embed $s(k)$:
+
    $$\sigma_1' = \left\lfloor \frac{\sigma_1}{\Delta} \right\rfloor \cdot \Delta + s(k)$$
-2. **Cryptographic Sign-Flipping ($C$-Matrix):** A deterministic pseudorandom vector $C \in \{-1, +1\}^r$ is generated from $\text{SHA-256}(k)$ and applied element-wise to the singular values:
-   $$\Sigma_{\text{enc}} = \Sigma' \odot C, \qquad A_{\text{enc}} = U \operatorname{diag}(\Sigma_{\text{enc}}) V^T$$
+
+2. **Cryptographic Sign-Flipping ($C$-Matrix):** A deterministic pseudorandom vector $C \in \lbrace -1, +1 \rbrace^r$ is generated from $\text{SHA-256}(k)$ and applied element-wise to the singular values:
+
+   $$\Sigma_{\text{enc}} = \Sigma' \odot C, \qquad A_{\text{enc}} = U \, \text{diag}(\Sigma_{\text{enc}}) \, V^T$$
+
 3. The resulting floating-point matrix $A_{\text{enc}}$ is saved as a lossless 32-bit float `.tiff` file.
 
 ### 2. Receiver — Verification & Restoration
