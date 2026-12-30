@@ -127,12 +127,25 @@ python Research_day.py
 
 ```text
 SVD-Vault/
-├── Research_day.py   # Main CustomTkinter GUI & SVD encryption/verification engine
-└── README.md         # Project documentation
+├── Research_day.py                     # Main CustomTkinter GUI & SVD encryption/verification engine
+├── docs/
+│   ├── SVD-Vault-Report.docx           # Full Research Day 15 technical report (EigenSec / SVD-Vault)
+│   └── SVD-Vault-Presentation.pptx     # Research Day 15 presentation slides
+└── README.md                           # Project documentation
 ```
 
 ---
 
-## 🏆 Competition
+## 📄 Documentation & Presentation
+
+- 📘 **Technical Report:** [SVD-Vault-Report.docx](docs/SVD-Vault-Report.docx) — Full literature review, mathematical formulation, tampering simulation, and quantitative evaluation (PSNR, SSIM, NPCR, UACI, execution latency).
+- 📊 **Presentation Slides:** [SVD-Vault-Presentation.pptx](docs/SVD-Vault-Presentation.pptx) — Research Day 15 presentation deck.
+
+---
+
+## 🏆 Competition & Team
 
 Developed for **Research Day 15** — **Faculty of Engineering, Cairo University (CUFE)**.
+
+- **Supervisor:** Dr. Samah El-Shafiey El-Tantawy
+- **Team Members:** Anton Azer Nemr, Fatma Eid Abd Eltawab, Karen Adel Reyad, Mostafa Hany Mohamed, Moaz Amr Mohamed, Yassen Mohamed Abdelaty, Yehia Mahmoud Yehia, Youssef Hesham Mohamed
